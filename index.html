@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Who Am I? — Guess the Character</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: 'DM Sans', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: opacity 0.3s;
+    overflow-y: auto;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ===== HOME ===== */
+  #home {
+    background:
+      radial-gradient(circle at 20% 10%, #ff3d8b33 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, #ffd60a33 0%, transparent 40%),
+      #0a0a0a;
+    justify-content: flex-start;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .home-title {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: clamp(44px, 12vw, 80px);
+    line-height: 0.9;
+    text-align: center;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #ff3d8b, #ffd60a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+  .home-sub {
+    font-size: 15px;
+    opacity: 0.6;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .panel {
+    width: 100%;
+    max-width: 360px;
+    background: #1a1a1a;
+    border-radius: 24px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1px solid #ffffff14;
+  }
+  .panel-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.5;
+    margin-bottom: 12px;
+  }
+  .time-row { display: flex; gap: 8px; }
+  .time-btn {
+    flex: 1;
+    padding: 14px 0;
+    border-radius: 14px;
+    background: #2a2a2a;
+    color: #fff;
+    border: 2px solid transparent;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .time-btn.active {
+    background: #ff3d8b;
+    border-color: #ff3d8b;
+  }
+
+  /* Players list */
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #2a2a2a;
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  .player-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .player-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .player-score {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 18px;
+    color: #ffd60a;
+    min-width: 30px;
+    text-align: right;
+  }
+  .player-remove {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff14;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add-player-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .player-input {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #2a2a2a;
+    border: 2px solid transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  .player-input:focus { border-color: #ff3d8b; }
+  .add-btn {
+    padding: 0 18px;
+    border-radius: 14px;
+    background: #ff3d8b;
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .empty-players {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.4;
+    padding: 12px 0;
+  }
+
+  .start-btn {
+    width: 100%;
+    max-width: 360px;
+    padding: 22px;
+    border: none;
+    border-radius: 24px;
+    background: #ffd60a;
+    color: #0a0a0a;
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 22px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 10px 40px #ffd60a44;
+    transition: transform 0.15s;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn:disabled {
+    background: #2a2a2a;
+    color: #555;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .reset-link {
+    margin-top: 14px;
+    font-size: 13px;
+    opacity: 0.5;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .hint {
+    margin-top: 14px;
+    font-size: 13px;
+    opacity: 0.5;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 320px;
+  }
+
+  /* ===== TURN INTRO ===== */
+  #turnIntro {
+    background: #ff3d8b;
+    text-align: center;
+  }
+  .turn-label {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+    margin-bottom: 12px;
+  }
+  .turn-name {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: clamp(48px, 14vw, 96px);
+    line-height: 1;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    word-break: break-word;
+  }
+  .turn-current-score {
+    font-size: 16px;
+    opacity: 0.85;
+    margin-bottom: 40px;
+  }
+  .ready-btn {
+    padding: 22px 60px;
+    border: none;
+    border-radius: 100px;
+    background: #fff;
+    color: #ff3d8b;
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 22px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+
+  /* ===== READY (countdown) ===== */
+  #ready {
+    background: #ff3d8b;
+  }
+  .ready-text {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .countdown-num {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 200px;
+    line-height: 1;
+    animation: pulse 1s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  /* ===== GAME ===== */
+  #game { background: #0a0a0a; padding: 0; }
+  .game-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+  .timer-bar {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    height: 6px;
+    background: #ffffff1a;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    background: #ffd60a;
+    width: 100%;
+    transition: width 1s linear, background 0.3s;
+  }
+  .timer-fill.low { background: #ff3d8b; }
+  .game-top {
+    position: absolute;
+    top: 32px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    align-items: center;
+  }
+  .game-player {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    opacity: 0.7;
+  }
+  .score-badge {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 20px;
+    background: #ffffff14;
+    padding: 6px 20px;
+    border-radius: 100px;
+  }
+  .character {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: clamp(48px, 13vw, 88px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    word-break: break-word;
+    max-width: 92vw;
+  }
+  .game-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.4;
+    line-height: 1.5;
+  }
+  .feedback-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bowlby One', sans-serif;
+    font-size: clamp(60px, 18vw, 140px);
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .feedback-overlay.show { opacity: 1; }
+  .feedback-correct { background: #00c853; color: #fff; }
+  .feedback-pass { background: #ff9800; color: #fff; }
+
+  /* ===== END TURN ===== */
+  #endTurn {
+    background:
+      radial-gradient(circle at 50% 30%, #ffd60a33 0%, transparent 50%),
+      #0a0a0a;
+    justify-content: flex-start;
+    padding-top: 50px;
+    padding-bottom: 30px;
+  }
+  .end-title {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 36px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .end-player-name {
+    font-size: 16px;
+    opacity: 0.7;
+    margin-bottom: 12px;
+  }
+  .end-score {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 120px;
+    line-height: 1;
+    color: #ffd60a;
+    margin: 8px 0;
+  }
+  .end-label {
+    font-size: 16px;
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
+  .end-list {
+    width: 100%;
+    max-width: 360px;
+    background: #1a1a1a;
+    border-radius: 24px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    max-height: 28vh;
+    overflow-y: auto;
+  }
+  .end-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #ffffff0a;
+  }
+  .end-list-item:last-child { border: none; }
+  .end-list-item.correct { color: #00e676; }
+  .end-list-item.pass { color: #ff9800; }
+  .end-list-item .tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .next-btn {
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    border: none;
+    border-radius: 20px;
+    background: #ffd60a;
+    color: #0a0a0a;
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 18px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* ===== LEADERBOARD ===== */
+  #leaderboard {
+    background:
+      radial-gradient(circle at 50% 30%, #ff3d8b33 0%, transparent 50%),
+      #0a0a0a;
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+  .lb-title {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 44px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    text-align: center;
+    background: linear-gradient(135deg, #ff3d8b, #ffd60a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lb-list {
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 24px;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #1a1a1a;
+    border-radius: 18px;
+    margin-bottom: 10px;
+    border: 1px solid #ffffff14;
+  }
+  .lb-row.first {
+    background: linear-gradient(135deg, #ffd60a22, #ff3d8b22);
+    border-color: #ffd60a66;
+  }
+  .lb-rank {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 22px;
+    width: 32px;
+    text-align: center;
+  }
+  .lb-name {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .lb-score {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 28px;
+    color: #ffd60a;
+  }
+  .lb-actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .lb-actions button {
+    flex: 1;
+    padding: 18px;
+    border: none;
+    border-radius: 18px;
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 15px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-primary { background: #ffd60a; color: #0a0a0a; }
+  .btn-secondary { background: #2a2a2a; color: #fff; }
+
+  /* Permission prompt */
+  #permPrompt {
+    background: #0a0a0a;
+    text-align: center;
+  }
+  .perm-emoji { font-size: 80px; margin-bottom: 24px; }
+  .perm-title {
+    font-family: 'Bowlby One', sans-serif;
+    font-size: 28px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .perm-text {
+    font-size: 15px;
+    opacity: 0.7;
+    line-height: 1.5;
+    max-width: 320px;
+    margin-bottom: 32px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <h1 class="home-title">Who<br>Am I?</h1>
+  <p class="home-sub">Phone on your forehead. Let them guess.</p>
+
+  <div class="panel">
+    <div class="panel-label">Round duration</div>
+    <div class="time-row" id="timeRow">
+      <button class="time-btn" data-sec="60">60s</button>
+      <button class="time-btn active" data-sec="90">90s</button>
+      <button class="time-btn" data-sec="120">2 min</button>
+      <button class="time-btn" data-sec="180">3 min</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">Players</div>
+    <div id="playersList"></div>
+    <div class="add-player-row">
+      <input type="text" class="player-input" id="playerInput" placeholder="Player name" maxlength="20">
+      <button class="add-btn" id="addPlayerBtn">+</button>
+    </div>
+  </div>
+
+  <button class="start-btn" id="startBtn" disabled>Start game</button>
+  <button class="reset-link" id="resetBtn">Reset all scores</button>
+
+  <p class="hint">📱 Tilt down to <b>score</b><br>📱 Tilt up to <b>pass</b></p>
+</div>
+
+<!-- PERMISSION (iOS) -->
+<div id="permPrompt" class="screen hidden">
+  <div class="perm-emoji">📱</div>
+  <h2 class="perm-title">Enable motion</h2>
+  <p class="perm-text">We need access to your phone's motion sensor to detect tilts.</p>
+  <button class="start-btn" id="permBtn">Allow</button>
+</div>
+
+<!-- TURN INTRO -->
+<div id="turnIntro" class="screen hidden">
+  <div class="turn-label">Next player</div>
+  <div class="turn-name" id="turnName">Player</div>
+  <div class="turn-current-score" id="turnCurrentScore">Total: 0 points</div>
+  <button class="ready-btn" id="readyBtn">I'm ready</button>
+</div>
+
+<!-- READY (countdown) -->
+<div id="ready" class="screen hidden">
+  <div class="ready-text">Phone on your forehead</div>
+  <div class="countdown-num" id="countNum">3</div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen hidden">
+  <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+  <div class="game-top">
+    <span class="game-player" id="gamePlayer">PLAYER</span>
+    <span class="score-badge" id="scoreBadge">0</span>
+  </div>
+  <div class="game-inner">
+    <div class="character" id="charName">—</div>
+  </div>
+  <div class="game-hint">⬇ correct · ⬆ pass</div>
+  <div class="feedback-overlay feedback-correct" id="fbCorrect">YES!</div>
+  <div class="feedback-overlay feedback-pass" id="fbPass">PASS</div>
+</div>
+
+<!-- END TURN -->
+<div id="endTurn" class="screen hidden">
+  <div class="end-title">Time's up!</div>
+  <div class="end-player-name" id="endPlayerName">Player</div>
+  <div class="end-score" id="finalScore">0</div>
+  <div class="end-label" id="endLabel">points this round</div>
+  <div class="end-list" id="endList"></div>
+  <button class="next-btn" id="nextBtn">Continue</button>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="screen hidden">
+  <h2 class="lb-title">Leaderboard</h2>
+  <div class="lb-list" id="lbList"></div>
+  <div class="lb-actions">
+    <button class="btn-secondary" id="lbHomeBtn">Home</button>
+    <button class="btn-primary" id="lbAgainBtn">Play again</button>
+  </div>
+</div>
+
+<script>
+// ============ CHARACTERS (English) ============
+const CHARACTERS = [
+  // ===== MUSIC (75) =====
+  "Beyoncé","Taylor Swift","Michael Jackson","Madonna","Freddie Mercury","Elvis Presley",
+  "Bob Marley","David Bowie","Lady Gaga","Rihanna","Bruno Mars","Drake",
+  "Adele","Ed Sheeran","Billie Eilish","Dua Lipa","Justin Bieber","Ariana Grande",
+  "Bad Bunny","Shakira","John Lennon","Paul McCartney","Mick Jagger","Bob Dylan",
+  "Frank Sinatra","Whitney Houston","Prince","Kanye West","Jay-Z","Eminem",
+  "Snoop Dogg","Britney Spears","Katy Perry","Pink","Harry Styles","The Weeknd",
+  "Selena Gomez","Miley Cyrus","Justin Timberlake","Mariah Carey","Stevie Wonder","Tina Turner",
+  "Johnny Cash","Elton John","Kurt Cobain","Ozzy Osbourne","Olivia Rodrigo","Jennifer Lopez",
+  "Enrique Iglesias","Ricky Martin","Luis Miguel","Daddy Yankee","J Balvin","Maluma",
+  "Karol G","Rosalía","Camila Cabello","Christina Aguilera","Nicki Minaj","Cardi B",
+  "Pitbull","Marc Anthony","Juanes","Ozuna","Carlos Santana","Julio Iglesias",
+  "Gloria Estefan","Ringo Starr","George Harrison","Axl Rose","Slash","Sting",
+  "Phil Collins","Celine Dion","Cher",
+
+  // ===== MOVIES & TV ACTORS (85) =====
+  "Bono","Brad Pitt","Leonardo DiCaprio","Tom Cruise","Will Smith","Robert Downey Jr.",
+  "Chris Hemsworth","Chris Evans","Chris Pratt","Mark Ruffalo","Scarlett Johansson","Angelina Jolie",
+  "Jennifer Aniston","Robert De Niro","Al Pacino","Morgan Freeman","Denzel Washington","Keanu Reeves",
+  "Johnny Depp","Charlie Chaplin","Marilyn Monroe","Audrey Hepburn","Tom Hanks","Robin Williams",
+  "Jim Carrey","Eddie Murphy","Samuel L. Jackson","Jennifer Lawrence","Emma Watson","Emma Stone",
+  "Daniel Radcliffe","Dwayne Johnson","Vin Diesel","Bruce Willis","Arnold Schwarzenegger","Sylvester Stallone",
+  "Steven Spielberg","Quentin Tarantino","Christopher Nolan","Clint Eastwood","Harrison Ford","George Clooney",
+  "Matt Damon","Ben Affleck","Hugh Jackman","Ryan Reynolds","Ryan Gosling","Margot Robbie",
+  "Anne Hathaway","Sandra Bullock","Julia Roberts","Nicole Kidman","Cameron Diaz","Halle Berry",
+  "Gal Gadot","Zendaya","Tom Holland","Joaquin Phoenix","Christian Bale","Matthew McConaughey",
+  "Adam Sandler","Ben Stiller","Steve Carell","Will Ferrell","Jack Black","Owen Wilson",
+  "Jackie Chan","Bruce Lee","Jet Li","John Travolta","Sean Connery","Daniel Craig",
+  "Mel Gibson","Tom Hardy","Reese Witherspoon","Mila Kunis","Megan Fox","Salma Hayek",
+  "Penélope Cruz","Antonio Banderas","Javier Bardem","Sofía Vergara","Eva Mendes","Eva Longoria",
+  "Sharon Stone",
+
+  // ===== ATHLETES (55) =====
+  "Pamela Anderson","Sigourney Weaver","Meryl Streep","Cristiano Ronaldo","Lionel Messi","Rafael Nadal",
+  "Roger Federer","Novak Djokovic","Serena Williams","Venus Williams","Michael Jordan","LeBron James",
+  "Kobe Bryant","Stephen Curry","Shaquille O'Neal","Magic Johnson","Usain Bolt","Tiger Woods",
+  "Mike Tyson","Muhammad Ali","Floyd Mayweather","Conor McGregor","Maradona","Pelé",
+  "Ronaldinho","Zinedine Zidane","Lewis Hamilton","Michael Schumacher","Tom Brady","David Beckham",
+  "Neymar","Kylian Mbappé","Erling Haaland","Mohamed Salah","Sergio Ramos","Iker Casillas",
+  "Andrés Iniesta","Xavi","Luka Modrić","Karim Benzema","Robert Lewandowski","Luis Suárez",
+  "Sergio Agüero","Gareth Bale","Gianluigi Buffon","Michael Phelps","Simone Biles","Nadia Comăneci",
+  "Lance Armstrong","Carl Lewis","Jesse Owens","Tony Hawk","Ronda Rousey","Babe Ruth",
+  "Wayne Gretzky",
+
+  // ===== ANIME & JAPANESE CARTOONS (55) =====
+  "Andre Agassi","Ayrton Senna","Goku","Vegeta","Gohan","Piccolo",
+  "Frieza","Krillin","Bulma","Master Roshi","Naruto Uzumaki","Sasuke Uchiha",
+  "Sakura Haruno","Kakashi Hatake","Itachi Uchiha","Monkey D. Luffy","Roronoa Zoro","Nami",
+  "Sanji","Chopper","Trunks","Majin Buu","Ichigo Kurosaki","Edward Elric",
+  "Light Yagami","L Lawliet","Ryuk","Eren Yeager","Mikasa Ackerman","Levi Ackerman",
+  "Tanjiro Kamado","Nezuko Kamado","Zenitsu Agatsuma","Saitama","Izuku Midoriya","All Might",
+  "Ash Ketchum","Pikachu","Charizard","Mewtwo","Bulbasaur","Squirtle",
+  "Eevee","Jigglypuff","Snorlax","Meowth","Psyduck","Sailor Moon",
+  "Doraemon","Hello Kitty","Astro Boy","Inuyasha","Heidi","Candy Candy",
+  "Mazinger Z",
+
+  // ===== SUPERHEROES & VILLAINS (48) =====
+  "Totoro","Captain Tsubasa","Spider-Man","Iron Man","Captain America","Thor",
+  "Hulk","Black Widow","Hawkeye","Doctor Strange","Black Panther","Ant-Man",
+  "Captain Marvel","Scarlet Witch","Vision","Loki","Thanos","Deadpool",
+  "Wolverine","Storm","Magneto","Professor X","Cyclops","Jean Grey",
+  "Mystique","Daredevil","The Punisher","Ghost Rider","Venom","Nick Fury",
+  "Groot","Batman","Superman","Wonder Woman","The Joker","Harley Quinn",
+  "The Penguin","Catwoman","Two-Face","The Riddler","Robin","Aquaman",
+  "The Flash","Green Lantern","Lex Luthor","Bane","Mr. Freeze","Poison Ivy",
+
+  // ===== STAR WARS, HARRY POTTER, LOTR & FRANCHISES (48) =====
+  "Clark Kent","Peter Parker","Darth Vader","Yoda","Luke Skywalker","Princess Leia",
+  "Han Solo","Chewbacca","R2-D2","C-3PO","Obi-Wan Kenobi","Kylo Ren",
+  "Rey","Boba Fett","Emperor Palpatine","Stormtrooper","Jabba the Hutt","Anakin Skywalker",
+  "BB-8","Harry Potter","Hermione Granger","Ron Weasley","Albus Dumbledore","Lord Voldemort",
+  "Severus Snape","Hagrid","Sirius Black","Draco Malfoy","Bellatrix Lestrange","Dobby",
+  "Frodo Baggins","Gandalf","Aragorn","Legolas","Gimli","Sam Gamgee",
+  "Gollum","Sauron","Bilbo Baggins","James Bond","Indiana Jones","Forrest Gump",
+  "Rocky Balboa","John Wick","Jack Sparrow","Neo","Agent Smith","E.T.",
+
+  // ===== TV SHOWS (44) =====
+  "Terminator","Freddy Krueger","Walter White","Jesse Pinkman","Saul Goodman","Jon Snow",
+  "Daenerys Targaryen","Tyrion Lannister","Cersei Lannister","Jaime Lannister","Arya Stark","Sansa Stark",
+  "Ned Stark","Khal Drogo","Eleven","Mike Wheeler","Dustin Henderson","Sheriff Hopper",
+  "Sheldon Cooper","Leonard Hofstadter","Howard Wolowitz","Penny","Raj Koothrappali","Ross Geller",
+  "Rachel Green","Monica Geller","Chandler Bing","Joey Tribbiani","Phoebe Buffay","Michael Scott",
+  "Dwight Schrute","Jim Halpert","Pam Beesly","Ted Mosby","Barney Stinson","Dexter Morgan",
+  "MacGyver","Mr. Bean","El Chavo del 8","Quico","Doña Florinda","Don Ramón",
+  "La Chilindrina","Chapulín Colorado",
+
+  // ===== DISNEY & PIXAR (65) =====
+  "Pablo Escobar","Geralt of Rivia","Mickey Mouse","Minnie Mouse","Donald Duck","Daisy Duck",
+  "Goofy","Pluto","Snow White","Cinderella","Sleeping Beauty","Belle",
+  "Ariel","Mulan","Pocahontas","Jasmine","Aladdin","Tiana",
+  "Rapunzel","Elsa","Anna","Olaf","Moana","Merida",
+  "Maleficent","Ursula","Cruella de Vil","Genie","Stitch","Lilo",
+  "Tarzan","Hercules","Simba","Mufasa","Scar","Timon",
+  "Pumbaa","Nala","Buzz Lightyear","Woody","Jessie","Mr. Potato Head",
+  "Nemo","Dory","Wall-E","Eve","Sully","Mike Wazowski",
+  "Boo","Mr. Incredible","Elastigirl","Frozone","Lightning McQueen","Mater",
+  "Remy","Carl Fredricksen","Bambi","Dumbo","Pinocchio","Peter Pan",
+  "Tinker Bell","Captain Hook","Shrek","Donkey","Princess Fiona",
+
+  // ===== CARTOONS & COMICS (47) =====
+  "Puss in Boots","Po","Bugs Bunny","Daffy Duck","Porky Pig","Sylvester",
+  "Tweety","Road Runner","Wile E. Coyote","Tom","Jerry","Scooby-Doo",
+  "Shaggy","Velma","Fred","Daphne","Homer Simpson","Bart Simpson",
+  "Marge Simpson","Lisa Simpson","Maggie Simpson","Mr. Burns","Ned Flanders","Krusty the Clown",
+  "Peter Griffin","Stewie Griffin","Brian Griffin","Lois Griffin","Eric Cartman","Stan Marsh",
+  "Kyle Broflovski","Kenny McCormick","SpongeBob SquarePants","Patrick Star","Squidward","Mr. Krabs",
+  "Sandy Cheeks","Plankton","Popeye","Olive Oyl","Garfield","Snoopy",
+  "Charlie Brown","Asterix","Obelix","Tintin","Pink Panther",
+
+  // ===== VIDEO GAMES (35) =====
+  "Smurfette","Papa Smurf","Betty Boop","Mario","Luigi","Princess Peach",
+  "Bowser","Donkey Kong","Yoshi","Wario","Toad","Sonic the Hedgehog",
+  "Tails","Knuckles","Dr. Robotnik","Link","Princess Zelda","Ganondorf",
+  "Master Chief","Lara Croft","Solid Snake","Kratos","Cloud Strife","Sephiroth",
+  "Pac-Man","Crash Bandicoot","Spyro","Nathan Drake","Sub-Zero","Scorpion",
+  "Ryu","Chun-Li","Mega Man","Steve from Minecraft","Creeper",
+
+  // ===== CLASSIC LITERATURE & FAIRY TALES (24) =====
+  "Kirby","Angry Birds","Among Us","Sherlock Holmes","Dr. Watson","Don Quixote",
+  "Sancho Panza","Robin Hood","Dracula","Frankenstein","Alice in Wonderland","The Mad Hatter",
+  "Willy Wonka","Hannibal Lecter","Romeo","Juliet","Hamlet","King Arthur",
+  "Little Red Riding Hood","The Big Bad Wolf","Goldilocks","Three Little Pigs","Ali Baba","Sinbad",
+
+  // ===== HISTORICAL & SCIENCE (48) =====
+  "Tom Sawyer","White Rabbit","Mary Poppins","Albert Einstein","Isaac Newton","Marie Curie",
+  "Leonardo da Vinci","Pablo Picasso","Frida Kahlo","Salvador Dalí","Vincent van Gogh","Michelangelo",
+  "Cleopatra","Napoleon","Christopher Columbus","Julius Caesar","Alexander the Great","Genghis Khan",
+  "Mahatma Gandhi","Nelson Mandela","Martin Luther King Jr.","Abraham Lincoln","George Washington","John F. Kennedy",
+  "Winston Churchill","Adolf Hitler","Benito Mussolini","Fidel Castro","Che Guevara","Simón Bolívar",
+  "Pancho Villa","Emiliano Zapata","Eva Perón","Stephen Hawking","Charles Darwin","Galileo Galilei",
+  "Nikola Tesla","Thomas Edison","Benjamin Franklin","Mozart","Beethoven","William Shakespeare",
+  "Queen Elizabeth II","Princess Diana","Queen Victoria","King Henry VIII","Joan of Arc","Anne Frank",
+
+  // ===== TECH & CONTEMPORARY FIGURES (27) =====
+  "Walt Disney","Mother Teresa","Pope John Paul II","Elon Musk","Bill Gates","Steve Jobs",
+  "Mark Zuckerberg","Jeff Bezos","Oprah Winfrey","Donald Trump","Barack Obama","Joe Biden",
+  "Hillary Clinton","Vladimir Putin","Pope Francis","Greta Thunberg","Kim Kardashian","Kylie Jenner",
+  "Paris Hilton","Ellen DeGeneres","Gordon Ramsay","J.K. Rowling","Stan Lee","Stephen King",
+  "Mr. Beast","PewDiePie","Kim Jong Un","Volodymyr Zelensky","Angela Merkel","King Charles III",
+  "Prince William"
+];
+
+// ============ STATE ============
+let duration = 90;
+let timeLeft = 0;
+let deck = [];
+let current = null;
+let history = [];
+let timerInt = null;
+let canFlip = true;
+let gameRunning = false;
+let permissionGranted = false;
+
+// Players: { id, name, color, totalScore }
+let players = [];
+let currentPlayerIdx = 0;
+let currentRoundScore = 0;
+
+const COLORS = ['#ff3d8b','#ffd60a','#00e5ff','#00e676','#ff9800','#b388ff','#ff5252','#76ff03'];
+
+// ============ STORAGE ============
+function savePlayers() {
+  try {
+    window._playersBackup = JSON.stringify(players);
+  } catch (e) {}
+}
+function loadPlayers() {
+  try {
+    if (window._playersBackup) {
+      players = JSON.parse(window._playersBackup);
+    }
+  } catch (e) {}
+}
+
+// ============ DOM ============
+const $ = id => document.getElementById(id);
+const screens = ['home','permPrompt','turnIntro','ready','game','endTurn','leaderboard'];
+function show(id) {
+  screens.forEach(s => $(s).classList.toggle('hidden', s !== id));
+}
+
+// ============ HOME ============
+document.querySelectorAll('.time-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    duration = parseInt(btn.dataset.sec);
+  });
+});
+
+function renderPlayers() {
+  const list = $('playersList');
+  list.innerHTML = '';
+  if (players.length === 0) {
+    list.innerHTML = '<div class="empty-players">Add at least 1 player to start</div>';
+  } else {
+    players.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `
+        <div class="player-dot" style="background:${p.color}"></div>
+        <div class="player-name">${escapeHtml(p.name)}</div>
+        <div class="player-score">${p.totalScore}</div>
+        <button class="player-remove" data-idx="${idx}" aria-label="Remove">×</button>
+      `;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.player-remove').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const i = parseInt(e.currentTarget.dataset.idx);
+        players.splice(i, 1);
+        savePlayers();
+        renderPlayers();
+        updateStartBtn();
+      });
+    });
+  }
+}
+
+function updateStartBtn() {
+  $('startBtn').disabled = players.length === 0;
+}
+
+function addPlayer() {
+  const input = $('playerInput');
+  const name = input.value.trim();
+  if (!name) return;
+  if (players.length >= 8) return;
+  const color = COLORS[players.length % COLORS.length];
+  players.push({
+    id: Date.now() + Math.random(),
+    name,
+    color,
+    totalScore: 0
+  });
+  input.value = '';
+  savePlayers();
+  renderPlayers();
+  updateStartBtn();
+}
+
+$('addPlayerBtn').addEventListener('click', addPlayer);
+$('playerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addPlayer();
+});
+
+$('resetBtn').addEventListener('click', () => {
+  if (players.length && !confirm('Remove all players and scores?')) return;
+  players = [];
+  savePlayers();
+  renderPlayers();
+  updateStartBtn();
+});
+
+$('startBtn').addEventListener('click', startGameFlow);
+$('permBtn').addEventListener('click', requestPermission);
+$('readyBtn').addEventListener('click', startCountdown);
+$('nextBtn').addEventListener('click', nextTurnOrFinish);
+$('lbHomeBtn').addEventListener('click', () => { show('home'); renderPlayers(); });
+$('lbAgainBtn').addEventListener('click', startGameFlow);
+
+// ============ FLOW ============
+async function startGameFlow() {
+  if (players.length === 0) return;
+  currentPlayerIdx = 0;
+
+  // Fullscreen + landscape
+  try {
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
+
+  // Need permission?
+  if (!permissionGranted &&
+      typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    show('permPrompt');
+  } else {
+    if (!permissionGranted) {
+      window.addEventListener('deviceorientation', onOrientation);
+      permissionGranted = true;
+    }
+    showTurnIntro();
+  }
+}
+
+async function requestPermission() {
+  try {
+    const res = await DeviceOrientationEvent.requestPermission();
+    if (res === 'granted') {
+      window.addEventListener('deviceorientation', onOrientation);
+      permissionGranted = true;
+    }
+  } catch (e) {}
+  showTurnIntro();
+}
+
+function showTurnIntro() {
+  const p = players[currentPlayerIdx];
+  $('turnName').textContent = p.name;
+  $('turnName').style.color = '#fff';
+  $('turnCurrentScore').textContent = `Total: ${p.totalScore} points`;
+  show('turnIntro');
+}
+
+function startCountdown() {
+  show('ready');
+  let n = 3;
+  $('countNum').textContent = n;
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) {
+      $('countNum').textContent = n;
+    } else {
+      clearInterval(t);
+      $('countNum').textContent = 'GO!';
+      setTimeout(startGame, 500);
+    }
+  }, 1000);
+}
+
+function startGame() {
+  const p = players[currentPlayerIdx];
+  currentRoundScore = 0;
+  history = [];
+  deck = shuffle([...CHARACTERS]);
+  timeLeft = duration;
+  gameRunning = true;
+  canFlip = true;
+
+  $('gamePlayer').textContent = p.name;
+  $('scoreBadge').textContent = '0';
+  $('scoreBadge').style.background = p.color + '33';
+  $('timerFill').style.transition = 'none';
+  $('timerFill').style.width = '100%';
+  $('timerFill').classList.remove('low');
+  setTimeout(() => $('timerFill').style.transition = 'width 1s linear, background 0.3s', 50);
+
+  show('game');
+  nextCharacter();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerBar();
+  timerInt = setInterval(() => {
+    timeLeft--;
+    updateTimerBar();
+    if (timeLeft <= 10) $('timerFill').classList.add('low');
+    if (timeLeft <= 0) endTurn();
+  }, 1000);
+}
+
+function updateTimerBar() {
+  const pct = (timeLeft / duration) * 100;
+  $('timerFill').style.width = pct + '%';
+}
+
+function nextCharacter() {
+  if (deck.length === 0) deck = shuffle([...CHARACTERS]);
+  current = deck.pop();
+  $('charName').textContent = current;
+}
+
+function correct() {
+  if (!gameRunning || !canFlip) return;
+  canFlip = false;
+  currentRoundScore++;
+  history.push({ name: current, status: 'correct' });
+  $('scoreBadge').textContent = currentRoundScore;
+  flashFeedback('fbCorrect');
+  if (navigator.vibrate) navigator.vibrate(80);
+  setTimeout(() => { nextCharacter(); canFlip = true; }, 700);
+}
+
+function pass() {
+  if (!gameRunning || !canFlip) return;
+  canFlip = false;
+  history.push({ name: current, status: 'pass' });
+  flashFeedback('fbPass');
+  if (navigator.vibrate) navigator.vibrate(40);
+  setTimeout(() => { nextCharacter(); canFlip = true; }, 700);
+}
+
+function flashFeedback(id) {
+  const el = $(id);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 600);
+}
+
+function endTurn() {
+  gameRunning = false;
+  clearInterval(timerInt);
+
+  const p = players[currentPlayerIdx];
+  p.totalScore += currentRoundScore;
+  savePlayers();
+
+  $('endPlayerName').textContent = p.name;
+  $('finalScore').textContent = currentRoundScore;
+  $('endLabel').textContent = `points this round · total: ${p.totalScore}`;
+
+  const list = $('endList');
+  list.innerHTML = '';
+  if (history.length === 0) {
+    list.innerHTML = '<div class="end-list-item">No characters this round</div>';
+  } else {
+    history.forEach(h => {
+      const div = document.createElement('div');
+      div.className = 'end-list-item ' + h.status;
+      div.innerHTML = `<span>${escapeHtml(h.name)}</span><span class="tag">${h.status === 'correct' ? '✓ Got it' : '↑ Skipped'}</span>`;
+      list.appendChild(div);
+    });
+  }
+
+  // Button label
+  const isLast = currentPlayerIdx >= players.length - 1;
+  $('nextBtn').textContent = isLast ? 'See leaderboard' : 'Next player';
+
+  show('endTurn');
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+}
+
+function nextTurnOrFinish() {
+  currentPlayerIdx++;
+  if (currentPlayerIdx >= players.length) {
+    showLeaderboard();
+  } else {
+    showTurnIntro();
+  }
+}
+
+function showLeaderboard() {
+  const sorted = [...players].sort((a, b) => b.totalScore - a.totalScore);
+  const list = $('lbList');
+  list.innerHTML = '';
+  sorted.forEach((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
+    const row = document.createElement('div');
+    row.className = 'lb-row' + (i === 0 ? ' first' : '');
+    row.innerHTML = `
+      <div class="lb-rank">${medal}</div>
+      <div class="player-dot" style="background:${p.color}"></div>
+      <div class="lb-name">${escapeHtml(p.name)}</div>
+      <div class="lb-score">${p.totalScore}</div>
+    `;
+    list.appendChild(row);
+  });
+  show('leaderboard');
+}
+
+// ============ ORIENTATION ============
+let lastFlipTime = 0;
+function onOrientation(e) {
+  if (!gameRunning) return;
+  const now = Date.now();
+  if (now - lastFlipTime < 1200) return;
+  const beta = e.beta;
+  if (beta === null) return;
+
+  if (beta < -45) {
+    lastFlipTime = now;
+    correct();
+  } else if (beta > 45) {
+    lastFlipTime = now;
+    pass();
+  }
+}
+
+// Tap fallback: right half = correct, left half = pass
+$('game').addEventListener('click', (ev) => {
+  if (!gameRunning) return;
+  const w = window.innerWidth;
+  if (ev.clientX > w / 2) correct(); else pass();
+});
+
+// ============ UTILS ============
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (gameRunning) e.preventDefault(); }, { passive: false });
+
+// Init
+loadPlayers();
+renderPlayers();
+updateStartBtn();
+</script>
+</body>
+</html>
